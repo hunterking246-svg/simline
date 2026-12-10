@@ -66,7 +66,15 @@ def build_nfl(now):
                    fallback_mkt=dict(home=g["mkt_home"], total=g["mkt_total"], ml_home=g["ml_home"], ml_away=g["ml_away"]))
         rec.update(s); out.append(rec)
     wk = f'Week {upcoming[0]["week"]}' if upcoming else "Off week"
-    return dict(week=wk, lg_ppg=round(mu, 2), hfa=sims.NFL_HFA, drives=sims.NFL_DRIVES, teams=teams, games=out)
+    L = dict(week=wk, lg_ppg=round(mu, 2), hfa=sims.NFL_HFA, drives=sims.NFL_DRIVES, teams=teams, games=out)
+    if out:
+        try:                                   # player props must never stop the game lines from updating
+            import props
+            n = props.attach(L, props.from_weeks(fetch.nfl_player_weeks(), games))
+            print(f"[simline] nfl props: {n} players", flush=True)
+        except Exception as e:
+            print(f"[simline] nfl props skipped ({e})", flush=True)
+    return L
 
 RAW = {}          # this run's full schedules with final scores, used to grade posted picks
 
@@ -148,6 +156,9 @@ def publish(model, now, log):
     data["updated"] = now.isoformat(); data["updated_label"] = label(now) + " ET"
     data["market_note"] = ("Market lines are the median of US sportsbooks via The Odds API, refreshed hourly; "
                            "edges use the median price, and the best available price is listed beside it. " + "; ".join(notes) + ".")
+    if any(g.get("props") for g in data["nfl"]["games"]):
+        data["props_note"] = ("Player stats: nflverse weekly stats through the last completed week. Projections assume each player "
+                              "plays his usual role; check injury reports and starting lineups before betting.")
     data["sources"] = ("Results and schedules: nflverse (NFL) and balldontlie (NBA). Sportsbook lines: The Odds API. "
                        f"Ratings and simulations rebuilt {model.get('built_label', '')}; lines refreshed {data['updated_label']}.")
     save(C.DATA / "seen.json", {k: v for k, v in seen.items() if v.get("at", "") > (now - timedelta(days=21)).isoformat()})

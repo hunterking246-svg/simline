@@ -60,6 +60,17 @@ What it posts:
 
 Keep webhook links secret: anyone who has one can post in that channel. If one leaks, delete it in Discord and make a new one.
 
+## Player props and parlays
+
+The **Player props & parlays** tab (NFL) lists passing, rushing and receiving yards, receptions, passing TDs and anytime/2+ TD lines for each team's quarterback(s), top two running backs and top four pass catchers, each with an alt-line ladder.
+
+- Stats: nflverse weekly player stats (`stats_player_week_<season>.csv`), downloaded in the daily full run. Free, no key.
+- Each player's per-game average is scaled to this game's expected points and game script, then the page plays the game 10,000 times in the browser.
+- Players on the same team share a "team game" draw, so a same-game parlay (QB + his receiver) is priced with the correlation instead of just multiplying the legs.
+- Only players who appeared in one of their team's last two games are listed; quarterbacks are whoever started one of those games. Shared QB jobs, small samples, mid-season trades and players who sat out the last game get a warning badge.
+- The model doesn't know injuries or depth-chart changes: check reports before betting.
+- NBA props need a player-stats feed that the free balldontlie tier doesn't include.
+
 ## Good to know
 
 - GitHub can start scheduled runs a few minutes late when its servers are busy, so "hourly" means roughly hourly.

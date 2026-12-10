@@ -50,6 +50,21 @@ def nfl_games():
         ))
     return out
 
+def nfl_player_weeks():
+    """This season's regular-season stat line for every player, every week (nflverse stats_player release)."""
+    raw = _fixture("nfl_player_weeks.csv") or _get(C.NFLVERSE_PLAYER_WEEKS_URL.format(season=C.NFL_SEASON))[0]
+    out = []
+    for r in csv.DictReader(io.StringIO(raw.decode("utf-8"))):
+        if r.get("season_type", "REG") != "REG" or str(r.get("season", C.NFL_SEASON)) != str(C.NFL_SEASON):
+            continue
+        n = lambda k: float(r[k]) if r.get(k) not in (None, "", "NA") else 0.0
+        out.append(dict(id=r["player_id"], name=r.get("player_display_name") or r["player_name"], pos=r.get("position") or "",
+                        team=r["team"], week=int(r["week"]),
+                        pass_att=n("attempts"), pass_yds=n("passing_yards"), pass_td=n("passing_tds"),
+                        rush_att=n("carries"), rush_yds=n("rushing_yards"), rush_td=n("rushing_tds"),
+                        tgt=n("targets"), rec=n("receptions"), rec_yds=n("receiving_yards"), rec_td=n("receiving_tds")))
+    return out
+
 # ---------------------------------------------------------------- NBA (balldontlie, free tier: 5 requests/minute)
 def nba_games():
     raw = _fixture("nba_games.json")

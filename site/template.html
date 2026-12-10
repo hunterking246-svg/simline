@@ -104,7 +104,7 @@ button,input,select{font:inherit;color:inherit}
    <button data-t="dark" title="Dark theme"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/></svg><span>Dark</span></button>
    <button data-t="auto" title="Match my device"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg><span>Auto</span></button>
   </div>
-  <div class="links"><a href="#value">Value plays</a><a href="#board">Odds board</a><a href="#ranks">Power rankings</a><a href="#method">How it works</a><a href="#faq">FAQ</a></div>
+  <div class="links"><a href="#value">Value plays</a><a href="#board">Odds board</a><a href="#board" id="propsLink">Props &amp; parlays</a><a href="#ranks">Power rankings</a><a href="#method">How it works</a><a href="#faq">FAQ</a></div>
  </div>
 </nav>
 <div class="sbar"><div class="wrap sb"><div class="stabs" role="tablist" aria-label="Choose a sport" id="stabs"></div>
@@ -253,10 +253,65 @@ section.band{padding:48px 0 8px}
 .row[aria-expanded=true] .chev{transform:rotate(90deg);color:var(--acc)}
 @media(max-width:780px){.bh{display:none}.row{grid-template-columns:repeat(3,minmax(0,1fr)) 18px;row-gap:12px;column-gap:16px;align-items:start}.cell small{white-space:normal;line-height:1.3}.mu{grid-column:1/4;grid-row:1}.chev{grid-column:4;grid-row:1}.cell{text-align:left}.cell .n{font-size:21px}.cell.w{grid-column:1/-1}.wp{justify-items:stretch}.wbar,.wlab{max-width:none}}
 </style>
+<style>
+.vsw{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:rgba(var(--fg),.05);border:1px solid var(--line);margin-bottom:14px}
+.vsw button{border:0;background:none;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:700;font-size:15px;color:var(--mute);cursor:pointer}
+.vsw button[aria-pressed=true]{background:var(--hi);color:var(--bg)}
+.pv{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+@media(max-width:980px){.pv{grid-template-columns:minmax(0,1fr)}}
+.pnote{font-size:14px;color:var(--mute);margin:4px 0 14px}
+.tmh{display:flex;align-items:center;gap:10px;margin:18px 0 10px;font:800 22px/1.1 var(--cond);color:var(--hi)}
+.tmh small{font:500 14px Inter,system-ui,sans-serif;color:var(--mute)}
+.pc{padding:14px 16px;margin-bottom:10px;border-radius:16px}
+.ph{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.ph b{font-size:17px;color:var(--hi)}
+.ph .pos{font-size:13px;color:var(--mute);font-weight:600}
+.mrow{display:grid;grid-template-columns:minmax(150px,200px) minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+@media(max-width:640px){.mrow{grid-template-columns:minmax(0,1fr)}}
+.mlab b{display:block;font-size:15px;color:var(--hi)}
+.mlab small{font-size:13.5px;color:var(--mute)}
+.lad{display:flex;gap:6px;flex-wrap:wrap}
+.leg{display:grid;gap:1px;min-width:78px;padding:7px 10px;border-radius:10px;border:1px solid var(--line2);background:rgba(var(--fg),.03);cursor:pointer;text-align:center;color:var(--ink)}
+.leg b{font:800 18px/1.1 var(--cond);color:var(--hi)}
+.leg span{font-size:12.5px;color:var(--mute);white-space:nowrap}
+.leg:hover{border-color:var(--acc)}
+.leg[aria-pressed=true]{background:var(--lime);border-color:var(--lime)}
+.leg[aria-pressed=true] b,.leg[aria-pressed=true] span{color:#0a1a10}
+.slip{position:sticky;top:84px;padding:18px}
+.slip h3{font-size:24px;margin:0 0 4px;color:var(--hi)}
+.slip .sub{font-size:13.5px;color:var(--mute);margin:0 0 12px}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14.5px}
+.sl small{display:block;color:var(--mute);font-size:13px}
+.sl b{font:800 18px var(--cond);color:var(--hi)}
+.sl button{border:0;background:rgba(var(--fg),.06);color:var(--mute);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:18px}
+.sres{margin-top:12px;padding:14px;border-radius:14px;background:linear-gradient(120deg,#e4ff74,#b9e43c);color:#0a1a10}
+.sres strong{display:block;font:800 38px/1 var(--cond)}
+.sres span{font-size:13.5px}
+.sind{font-size:13.5px;color:var(--mute);margin:10px 0 0}
+.sodds{display:grid;gap:6px;margin-top:12px;font-size:13.5px;color:var(--mute)}
+.sodds input{font-size:16px;padding:9px 10px;border:1px solid var(--line2);border-radius:10px;background:var(--inbg);color:var(--ink);min-height:44px;width:100%}
+.sodds output{font-size:14.5px;color:var(--ink)}
+.sodds output span{white-space:nowrap}
+.sclr{margin-top:12px;border:1px solid var(--line2);background:none;border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer;color:var(--ink);font-weight:600}
+.slbar{display:none}
+@media(max-width:980px){
+ .slip{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:35;border-radius:20px 20px 0 0;max-height:78vh;overflow:auto;transform:translateY(calc(100% - 64px));transition:transform .25s;padding-bottom:max(18px,env(safe-area-inset-bottom));background:var(--panel)}
+ .slip.open{transform:none}
+ .slip .slbar{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:46px;margin:-8px 0 8px;cursor:pointer;font-weight:700;color:var(--hi)}
+ .slip .slbar b{font:800 22px var(--cond);color:var(--acc)}
+ .slip h3{display:none}
+ .pv{padding-bottom:80px}
+}
+.ballspin svg{animation:spin .9s linear infinite}
+.rf svg{width:20px;height:20px}.ptr svg{width:26px;height:26px}
+
+</style>
 <section class="wrap band" id="board">
  <div class="sh"><div><h2 id="bTitle">Odds board</h2><p id="bSub"></p></div></div>
- <div class="tools" id="tools"></div>
- <div id="list" role="list"></div>
+ <div class="vsw" role="group" aria-label="View" id="vsw"><button data-v="lines">Game lines</button><button data-v="props">Player props &amp; parlays</button></div>
+ <div id="linesView"><div class="tools" id="tools"></div>
+ <div id="list" role="list"></div></div>
+ <div id="propsView" hidden></div>
  <p class="when" id="mnote" style="margin:8px 2px 0"></p>
 </section>
 
@@ -370,7 +425,7 @@ const ml = v => v == null ? '—' : mns(v > 0 ? '+' + v : String(v));
 const sg = v => v === 0 ? 'PK' : mns((v > 0 ? '+' : '') + v);
 const f1 = v => (v > 0.05 ? '+' : v < -0.05 ? '−' : '') + Math.abs(v).toFixed(1);
 const ord = n => { const s = ['th','st','nd','rd'], v = n % 100; return n + (s[(v-20)%10] || s[v] || s[0]); };
-const S = {sport: 'nfl', day: 'All', sort: 'time', q: '', open: null, rkey: 'net'};
+const S = {sport: 'nfl', day: 'All', sort: 'time', q: '', open: null, rkey: 'net', view: 'lines', pg: null};
 try { const s = localStorage.getItem('simline-sport'); if (s && (D[s] || s === 'mlb')) S.sport = s; } catch (e) {}
 
 /* ---------- team colors ---------- */
@@ -395,6 +450,13 @@ const ICON = {
  nba: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 12h19M12 2.5v19M5.2 5.2c3 2.6 3 11 0 13.6M18.8 5.2c-3 2.6-3 11 0 13.6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
  mlb: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 4.5c2 2.2 2 12.8 0 15M17 4.5c-2 2.2-2 12.8 0 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 2"/></svg>'};
 
+const BALL = {
+ nfl: '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-35 12 12)"><ellipse cx="12" cy="12" rx="10.5" ry="6.4" fill="#8b4a2b" stroke="#5c2f1a"/><path d="M4.4 9.8v4.4M19.6 9.8v4.4" stroke="#fff" stroke-width="1.3"/><path d="M8.5 12h7" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M10 10.8v2.4M12 10.8v2.4M14 10.8v2.4" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></g></svg>',
+ nba: '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#e8742a" stroke="#7a3410" stroke-width="1"/><path d="M1.5 12h21M12 1.5v21M4.6 4.6c3.2 2.9 3.2 11.9 0 14.8M19.4 4.6c-3.2 2.9-3.2 11.9 0 14.8" fill="none" stroke="#3b1a08" stroke-width="1.3"/></svg>',
+ mlb: '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#fbfaf5" stroke="#c9c4b6" stroke-width="1"/><path d="M6.5 3.8c2.6 2.6 2.6 13.8 0 16.4M17.5 3.8c-2.6 2.6-2.6 13.8 0 16.4" fill="none" stroke="#d2342b" stroke-width="1.3" stroke-dasharray="1.6 1.4"/></svg>',
+ nhl: '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="14.5" rx="10" ry="4.5" fill="#111"/><rect x="2" y="9.5" width="20" height="5" fill="#111"/><ellipse cx="12" cy="9.5" rx="10" ry="4.5" fill="#2b2b2b" stroke="#444" stroke-width=".8"/></svg>'};
+const ball = () => BALL[S.sport] || BALL.nfl;
+function setBall() { const r = $('#rf'), p = $('#ptr'); r.querySelector('svg').outerHTML = ball(); p.innerHTML = ball(); }
 const favTxt = (away, home, hs) => hs === 0 ? 'PK' : hs < 0 ? home + ' ' + sg(hs) : away + ' ' + sg(-hs);
 const edgePts = b => (b.cover - b.be) * 100;
 const gid = (sp, g) => (sp + '-' + g.away + '-' + g.home + '-' + g.when.slice(4, 10).replace(/\D/g, '')).toLowerCase();
@@ -707,6 +769,121 @@ function drawList() {
   if (S.open >= 0 && $('#p' + S.open)) wire(L.games[S.open]);
 }
 
+/* ---------- player props: 10,000 simulated games per matchup, run in the browser ---------- */
+const NS = 10000, PC = {};
+let LEGS = [];
+try { LEGS = JSON.parse(localStorage.getItem('simline-legs') || '[]'); } catch (e) {}
+const saveLegs = () => { try { localStorage.setItem('simline-legs', JSON.stringify(LEGS)); } catch (e) {} };
+function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hashStr(s) { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
+function simProps(gi) {
+  const g = D.nfl.games[gi], key = g.away + g.home + g.when;
+  if (PC[key]) return PC[key];
+  const r = rng(hashStr(key)); let spare = null;
+  const N = () => { if (spare !== null) { const v = spare; spare = null; return v; } let u = 0, v = 0; while (u === 0) u = r(); v = r(); const m = Math.sqrt(-2 * Math.log(u)); spare = m * Math.sin(2 * Math.PI * v); return m * Math.cos(2 * Math.PI * v); };
+  const pois = l => { if (l > 30) return Math.max(0, Math.round(l + Math.sqrt(l) * N())); const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= r(); } while (p > L); return k - 1; };
+  const vals = {};
+  (g.props || []).forEach((p, pi) => p.mk.forEach(m => { vals[pi + '|' + m.k] = new Float32Array(NS); }));
+  for (let s = 0; s < NS; s++) {
+    const G = N(), T = {away: .45 * G + .893 * N(), home: .45 * G + .893 * N()}, P = {away: N(), home: N()};
+    (g.props || []).forEach((p, pi) => p.mk.forEach(m => {
+      const res = Math.sqrt(Math.max(0, 1 - m.aT * m.aT - m.aP * m.aP));
+      const e = m.aT * T[p.side] + m.aP * P[p.side] + res * N();
+      const x = m.mean * Math.exp(m.sd * e - m.sd * m.sd / 2);
+      vals[pi + '|' + m.k][s] = m.dist === 'ln' ? x : pois(x);
+    }));
+  }
+  return (PC[key] = vals);
+}
+const legId = (gi, pi, k, t) => [gi, pi, k, t].join('|');
+const parseLeg = id => { const [gi, pi, k, t] = id.split('|'); return {gi: +gi, pi: +pi, k, t: +t}; };
+function legProb(gi, pi, k, t) { const v = simProps(gi)[pi + '|' + k]; let c = 0; for (let s = 0; s < NS; s++) if (v[s] >= t) c++; return c / NS; }
+const fairOdds = p => p <= 0 ? '—' : p >= 1 ? '—' : ml(p >= .5 ? -Math.round(100 * p / (1 - p)) : Math.round(100 * (1 - p) / p));
+function legText(k, t) {
+  if (k === 'td') return t === 1 ? 'Anytime TD' : t + '+ TDs';
+  if (k === 'pass_td') return t + '+ pass TD' + (t > 1 ? 's' : '');
+  if (k === 'receptions') return t + '+ rec';
+  return t + '+ yds';
+}
+function legLabel(id) {
+  const {gi, pi, k, t} = parseLeg(id), g = D.nfl.games[gi], p = g && g.props && g.props[pi];
+  if (!p) return null;
+  const m = p.mk.find(x => x.k === k);
+  return {p, g, text: k === 'td' ? legText(k, t) : `${m ? m.label : k} ${t}+`};
+}
+function parlay() {
+  const valid = LEGS.filter(id => legLabel(id));
+  const byGame = {};
+  valid.forEach(id => { const L = parseLeg(id); (byGame[L.gi] = byGame[L.gi] || []).push(L); });
+  let joint = 1, indep = 1;
+  Object.entries(byGame).forEach(([gi, legs]) => {
+    const V = simProps(+gi); let c = 0;
+    for (let s = 0; s < NS; s++) { if (legs.every(L => V[L.pi + '|' + L.k][s] >= L.t)) c++; }
+    joint *= c / NS;
+    legs.forEach(L => { indep *= legProb(L.gi, L.pi, L.k, L.t); });
+  });
+  return {valid, joint, indep, games: Object.keys(byGame).length};
+}
+function renderSlip() {
+  const el = $('#slip'); if (!el) return;
+  const {valid, joint, indep, games} = parlay();
+  const legsHTML = valid.map(id => { const {p, text} = legLabel(id), L = parseLeg(id);
+    return `<div class="sl"><div>${chip('nfl', p.team)} <b>${esc(p.name)}</b><small>${esc(text)}</small></div><span>${pct(legProb(L.gi, L.pi, L.k, L.t), 0)}</span><button data-rm="${esc(id)}" aria-label="Remove ${esc(p.name)} ${esc(text)}">×</button></div>`; }).join('');
+  const n = valid.length;
+  el.innerHTML = `<div class="slbar" id="slbar"><span>Parlay slip · ${n} leg${n === 1 ? '' : 's'}</span><b>${n ? pct(joint, 1) : '—'}</b></div>
+    <h3>Parlay slip</h3><p class="sub">${n ? 'Chance every leg hits, from the same 10,000 simulated games.' : 'Tap any line to add it as a leg.'}</p>
+    ${legsHTML}
+    ${n ? `<div class="sres"><strong>${pct(joint, 1)}</strong><span>all ${n} legs hit · fair odds ${fairOdds(joint)}</span></div>
+     ${n > 1 ? `<p class="sind">If the legs were unrelated it would be ${pct(indep, 1)}. ${joint > indep * 1.02 && games < n ? 'Legs from the same game tend to hit together, so this parlay is more likely than that.' : joint < indep * 0.98 ? 'Some legs work against each other, so this parlay is less likely than that.' : ''}</p>` : ''}
+     <label class="sodds">Your sportsbook's parlay odds<input id="pod" inputmode="numeric" placeholder="e.g. +450"><output id="pev"></output></label>
+     <button class="sclr" id="sclr">Clear slip</button>` : ''}`;
+  $$('#slip [data-rm]').forEach(b => b.onclick = e => { e.stopPropagation(); LEGS = LEGS.filter(x => x !== b.dataset.rm); saveLegs(); renderSlip(); syncLegButtons(); });
+  const sb = $('#slbar'); if (sb) sb.onclick = () => el.classList.toggle('open');
+  const pod = $('#pod');
+  if (pod) pod.oninput = () => {
+    const O = parseFloat(String(pod.value).replace('−', '-')), out = $('#pev');
+    if (!isFinite(O) || Math.abs(O) < 100) { out.textContent = ''; return; }
+    const pay = O > 0 ? O : 10000 / -O, ev = joint * pay - (1 - joint) * 100, be = 100 / (pay + 100);
+    out.innerHTML = `Break-even ${pct(be, 1)} · expected value per $100: <span class="${ev >= 0 ? 'pos' : 'neg'}">${ev >= 0 ? '+' : '−'}$${Math.abs(ev).toFixed(2)}</span>`;
+  };
+  const clr = $('#sclr'); if (clr) clr.onclick = () => { LEGS = []; saveLegs(); renderSlip(); syncLegButtons(); };
+}
+function syncLegButtons() { $$('.leg').forEach(b => b.setAttribute('aria-pressed', String(LEGS.includes(b.dataset.leg)))); }
+function renderProps() {
+  const el = $('#propsView');
+  if (S.sport !== 'nfl') { el.innerHTML = '<div class="empty glass">NBA player props are next: they need a player-stats feed, which the free NBA data doesn\'t include.</div>'; return; }
+  const games = D.nfl.games.map((g, i) => [g, i]).filter(([g]) => g.props && g.props.length);
+  if (!games.length) { el.innerHTML = '<div class="empty glass">Player props post with the next daily update.</div>'; return; }
+  if (S.pg == null || !games.some(([, i]) => i === S.pg)) S.pg = games[0][1];
+  const g = D.nfl.games[S.pg], T = D.nfl.teams;
+  const card = (p, pi) => `<div class="pc glass"><div class="ph">${chip('nfl', p.team)}<b>${esc(p.name)}</b><span class="pos">${esc(p.pos)} · vs ${esc(p.opp)}</span>${p.flags.map(f => `<span class="badge warn">${esc(f)}</span>`).join('')}</div>
+    ${p.mk.map(m => { const V = simProps(S.pg)[pi + '|' + m.k]; let sum = 0; for (let s = 0; s < NS; s++) sum += V[s];
+      const proj = sum / NS, unit = m.k.endsWith('yds') ? ' yds' : m.k === 'receptions' ? ' catches' : m.k === 'td' ? ' TDs' : ' TDs';
+      return `<div class="mrow"><div class="mlab"><b>${esc(m.label)}</b><small>Projection ${m.k.endsWith('yds') ? Math.round(proj) : proj.toFixed(1)}${unit}</small></div>
+      <div class="lad">${m.ladder.map(t => { const pr = legProb(S.pg, pi, m.k, t), id = legId(S.pg, pi, m.k, t);
+        return `<button class="leg" data-leg="${id}" aria-pressed="${LEGS.includes(id)}"><b>${esc(legText(m.k, t).replace(' yds', ''))}</b><span>${pct(pr, 0)} · ${fairOdds(pr)}</span></button>`; }).join('')}</div></div>`; }).join('')}</div>`;
+  const team = side => { const ab = g[side], list = g.props.map((p, pi) => [p, pi]).filter(([p]) => p.side === side);
+    return `<div class="tmh">${chip('nfl', ab)}${esc(T[ab].name)} <small>expected ${g['exp_' + side].toFixed(1)} points</small></div>${list.map(([p, pi]) => card(p, pi)).join('')}`; };
+  el.innerHTML = `<div class="pv"><div>
+    <div class="chips" role="group" aria-label="Game">${games.map(([x, i]) => `<button class="chip" data-pg="${i}" aria-pressed="${i === S.pg}">${esc(x.away)} @ ${esc(x.home)} · ${esc(x.when.split(' · ')[0].slice(0, 3))}</button>`).join('')}</div>
+    <p class="pnote">Each percentage is how often the player reached that number in 10,000 simulated games; the odds beside it are the fair price. ${esc(D.props_note || '')}</p>
+    ${team('away')}${team('home')}</div>
+    <aside class="slip glass" id="slip" aria-label="Parlay slip"></aside></div>`;
+  $$('#propsView .chip').forEach(c => c.onclick = () => { S.pg = +c.dataset.pg; renderProps(); });
+  $$('#propsView .leg').forEach(b => b.onclick = () => { const id = b.dataset.leg; LEGS = LEGS.includes(id) ? LEGS.filter(x => x !== id) : [...LEGS, id]; saveLegs(); syncLegButtons(); renderSlip(); });
+  renderSlip();
+}
+function renderView() {
+  const hasProps = S.sport === 'nfl' && D.nfl.games.some(g => g.props && g.props.length);
+  $('#vsw').hidden = S.sport === 'mlb' || !hasProps;
+  if (!hasProps) S.view = 'lines';
+  $$('#vsw button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.view)));
+  $('#linesView').hidden = S.view === 'props'; $('#propsView').hidden = S.view !== 'props';
+  if (S.view === 'props') renderProps();
+}
+$$('#vsw button').forEach(b => b.onclick = () => { S.view = b.dataset.v; renderView(); });
+$('#propsLink').onclick = () => { if (S.sport !== 'nfl') setSport('nfl'); S.view = 'props'; renderView(); };
+
 /* ---------- rankings ---------- */
 function renderRanks() {
   $('#ranks').hidden = S.sport === 'mlb'; if (S.sport === 'mlb') return;
@@ -771,7 +948,7 @@ function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.ad
 function setStamp() { $('#rfT').textContent = 'Lines as of ' + stamp(); }
 async function refresh(quiet) {
   if (busy) return; busy = true;
-  $('#rf').classList.add('busy'); $('#ptr').classList.add('busy');
+  $('#rf').classList.add('busy','ballspin'); $('#ptr').classList.add('busy','ballspin');
   const t0 = Date.now();
   let msg = 'Up to date · lines as of ' + stamp();
   try {
@@ -779,13 +956,13 @@ async function refresh(quiet) {
     if (r.ok) {
       const nd = await r.json();
       if (nd && nd.nfl && nd.nba && Date.parse(nd.updated || 0) > Date.parse(D.updated || 0)) {
-        const keep = S.open; D = nd; syncLabels(); S.open = keep; renderAll(); msg = 'Lines updated · ' + stamp();
+        const keep = S.open; D = nd; for (const k in PC) delete PC[k]; syncLabels(); S.open = keep; renderAll(); msg = 'Lines updated · ' + stamp();
       }
     }
   } catch (e) {}
   const wait = Math.max(0, 600 - (Date.now() - t0));
   setTimeout(() => {
-    busy = false; $('#rf').classList.remove('busy'); $('#ptr').classList.remove('busy'); hidePtr();
+    busy = false; $('#rf').classList.remove('busy','ballspin'); $('#ptr').classList.remove('busy','ballspin'); hidePtr();
     setStamp(); if (!quiet || msg.startsWith('Lines updated')) toast(msg);
   }, wait);
 }
@@ -828,7 +1005,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if
 applyTheme(pickTheme(), false);
 
 /* ---------- boot + deep links ---------- */
-function renderAll() { renderTabs(); renderTicker(); renderHero(); renderValue(); renderBoard(); renderRanks(); renderMethod(); }
+function renderAll() { renderTabs(); setBall(); renderTicker(); renderHero(); renderValue(); renderBoard(); renderView(); renderRanks(); renderMethod(); }
 function fromHash() {
   const h = location.hash.slice(1);
   if (SP[h]) { if (h !== S.sport) setSport(h); return true; }

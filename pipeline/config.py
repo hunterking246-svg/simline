@@ -19,6 +19,7 @@ NBA_DAYS_AHEAD = 7
 
 # Sources
 NFLVERSE_GAMES_URL = "https://github.com/nflverse/nfldata/raw/master/data/games.csv"
+NFLVERSE_PLAYER_WEEKS_URL = "https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_week_{season}.csv"
 BALLDONTLIE_URL = "https://api.balldontlie.io/v1/games"
 ODDS_API_URL = "https://api.the-odds-api.com/v4/sports/{sport}/odds/"
 ODDS_SPORT = {"nfl": "americanfootball_nfl", "nba": "basketball_nba"}
