@@ -118,7 +118,10 @@ def publish(model, now, log):
     for sport in ("nfl", "nba"):
         L = json.loads(json.dumps(model[sport]))           # copy
         L["games"] = [g for g in L["games"] if datetime.fromisoformat(g["start"]) > now]   # drop started games
-        events, hdr = fetch.odds(sport) if L["games"] else (None, {})
+        try:
+            events, hdr = fetch.odds(sport) if L["games"] else (None, {})
+        except Exception as e:                         # bad key or used-up credits: keep the site updating
+            log(f"{sport}: odds unavailable ({e}); using fallback lines"); events, hdr = None, {}
         n = markets.consensus(sport, events, L["games"]) if events else 0
         if events is not None:
             log(f"{sport}: odds for {n}/{len(L['games'])} games, credits left {hdr.get('x-requests-remaining', hdr.get('X-Requests-Remaining', '?'))}")

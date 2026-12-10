@@ -60,15 +60,19 @@ def nba_games():
             print("[simline] no BALLDONTLIE_API_KEY: skipping NBA", flush=True)
             return []
         data, cursor = [], None
-        while True:
-            q = {"seasons[]": C.NBA_SEASON, "per_page": 100}
-            if cursor: q["cursor"] = cursor
-            body, _ = _get(C.BALLDONTLIE_URL + "?" + urllib.parse.urlencode(q), {"Authorization": C.BALLDONTLIE_API_KEY})
-            page = json.loads(body)
-            data += page["data"]
-            cursor = page.get("meta", {}).get("next_cursor")
-            if not cursor: break
-            time.sleep(12.5)          # stay under 5 requests a minute
+        try:
+          while True:
+              q = {"seasons[]": C.NBA_SEASON, "per_page": 100}
+              if cursor: q["cursor"] = cursor
+              body, _ = _get(C.BALLDONTLIE_URL + "?" + urllib.parse.urlencode(q), {"Authorization": C.BALLDONTLIE_API_KEY})
+              page = json.loads(body)
+              data += page["data"]
+              cursor = page.get("meta", {}).get("next_cursor")
+              if not cursor: break
+              time.sleep(12.5)          # stay under 5 requests a minute
+        except Exception as e:
+            print(f"[simline] NBA data unavailable ({e}): skipping NBA", flush=True)
+            return []
     out = []
     for g in data:
         if g.get("postseason") or g.get("postponed"):
