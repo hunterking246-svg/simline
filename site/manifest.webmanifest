@@ -1,0 +1,17 @@
+{
+  "name": "SimLine projections",
+  "short_name": "SimLine",
+  "description": "Every NFL and NBA game played 10,000 times, compared with the sportsbooks every hour.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0e3a2c",
+  "theme_color": "#0e3a2c",
+  "categories": ["sports"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

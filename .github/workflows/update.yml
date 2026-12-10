@@ -1,0 +1,70 @@
+name: Update SimLine lines
+
+on:
+  schedule:
+    - cron: "7 * * * *"      # every hour at :07 UTC: fresh sportsbook lines, edges, republish
+    - cron: "17 10 * * *"    # daily 5:17 AM New York (EST): new results, ratings, 10,000 sims per game
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "full = results + sims + lines, hourly = lines only"
+        type: choice
+        options: [hourly, full]
+        default: full
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: simline-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt pillow
+
+      - name: Run the pipeline
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          BALLDONTLIE_API_KEY: ${{ secrets.BALLDONTLIE_API_KEY }}
+          DISCORD_WEBHOOK_PAID: ${{ secrets.DISCORD_WEBHOOK_PAID }}
+          DISCORD_WEBHOOK_FREE: ${{ secrets.DISCORD_WEBHOOK_FREE }}
+          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: |
+          MODE=hourly
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then MODE="${{ inputs.mode }}"; fi
+          if [ "${{ github.event.schedule }}" = "17 10 * * *" ]; then MODE=full; fi
+          echo "Running in $MODE mode"
+          python pipeline/build.py --mode "$MODE"
+
+      - name: Save data back to the repository
+        run: |
+          git config user.name "simline-bot"
+          git config user.email "simline-bot@users.noreply.github.com"
+          git add data site/data.json site/index.html
+          if git diff --cached --quiet; then echo "No changes"; else git commit -m "Update lines $(date -u +'%Y-%m-%d %H:%M UTC')" && git push; fi
+
+      - name: Draw the app icons
+        run: python pipeline/make_icons.py
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
